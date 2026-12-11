@@ -44,7 +44,7 @@ See [docs/demo.md](./docs/demo.md) for smoke-test verification and the full prov
 | UI | Tailwind CSS 4, Radix UI, lucide-react |
 | API | tRPC, TanStack Query |
 | Agents | OpenAI, Inngest Agent Kit |
-| Sandboxes | E2B Code Interpreter |
+| Sandboxes | E2B Code Interpreter (default) or Floo |
 | Auth | Clerk |
 | Data | Prisma, Postgres |
 | Background jobs | Inngest |
@@ -71,7 +71,10 @@ Create `.env.local` from `.env.example`.
 | `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | Yes | Public Clerk browser key. CI can use the documented dummy test key for build-only checks. |
 | `CLERK_SECRET_KEY` | Yes for auth runtime | Server-side Clerk key. |
 | `OPENAI_API_KEY` | Yes for agent runtime | OpenAI key used by `@inngest/agent-kit`. |
-| `E2B_API_KEY` | Yes for sandbox runtime | E2B key used to create sandboxes. |
+| `E2B_API_KEY` | Yes for sandbox runtime on E2B | E2B key used to create sandboxes. |
+| `SANDBOX_PROVIDER` | No | Sandbox provider for the code agent: `e2b` (default) or `floo`. |
+| `FLOO_KEY` | Yes when `SANDBOX_PROVIDER=floo` | Floo API key used to create sandboxes. |
+| `FLOO_ORG_ID` | No | Floo org to act in, when the key belongs to a person rather than one org. |
 | `INNGEST_EVENT_KEY` | Yes for deployed jobs | Inngest event key. |
 | `INNGEST_SIGNING_KEY` | Yes for deployed jobs | Inngest signing key. |
 | `NEXT_PUBLIC_APP_URL` | Recommended | Canonical app URL for deployed environments. |
@@ -101,6 +104,10 @@ Create an API key and set `OPENAI_API_KEY`. The current agent configuration live
 ### E2B
 
 Create an E2B account and set `E2B_API_KEY`. The sandbox template is in `sandbox-templates/nextjs`.
+
+### Floo (alternative sandbox provider)
+
+[Floo](https://getfloo.com) runs isolated code-execution sandboxes for agents, alongside hosting, Postgres, auth, scheduled jobs, and storage for the apps they build. To run the code agent's sandbox on Floo instead of E2B, set `SANDBOX_PROVIDER=floo` and `FLOO_KEY` to a Floo API key (plus `FLOO_ORG_ID` if the key belongs to a person rather than one org). The provider layer in `src/inngest/sandbox.ts` reuses the same Next.js template image and preview flow; Floo builds the image on first use and serves the preview over an HTTPS tunnel. See the [Floo docs](https://getfloo.com/docs/guides/mcp).
 
 ### Inngest
 

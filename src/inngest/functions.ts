@@ -1,13 +1,12 @@
 import { z } from "zod";
-import { Sandbox } from "@e2b/code-interpreter";
 import { openai, createAgent, createTool, createNetwork, type Tool, type Message, createState } from "@inngest/agent-kit";
 
 import { FRAGMENT_TITLE_PROMPT, PROMPT, RESPONSE_PROMPT } from "@/prompt";
 import { prisma } from "@/lib/db";
 
 import { inngest } from "./client";
-import { SANDBOX_TIMEOUT } from "./types";
-import { getSandbox, lastAssistantTextMessageContent, parseAgentOutput } from "./utils";
+import { createSandbox, getSandbox } from "./sandbox";
+import { lastAssistantTextMessageContent, parseAgentOutput } from "./utils";
 
 interface agentState {
   summary: string;
@@ -19,9 +18,7 @@ export const codeAgentFunction = inngest.createFunction(
   { event: "code-agent/run" },
   async ({ event,step }) => {
     const sandboxId = await step.run("get-sandbox-id", async () => {
-      const sandbox = await Sandbox.create("anacotte-website-ai")
-      await sandbox.setTimeout(SANDBOX_TIMEOUT);
-      return sandbox.sandboxId;
+      return createSandbox();
     });
 
     const previousMessages = await step.run("get-previous-messages", async () => {
@@ -221,8 +218,7 @@ export const codeAgentFunction = inngest.createFunction(
 
     const sandboxUrl = await step.run("get-sandbox-url", async () => {
       const sandbox = await getSandbox(sandboxId);
-      const host = sandbox.getHost(3000);
-      return `http://${host}`;
+      return sandbox.getPreviewUrl(3000);
     });
 
     await step.run("save-result", async () => {
