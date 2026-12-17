@@ -100,7 +100,7 @@ Create an API key and set `OPENAI_API_KEY`. The current agent configuration live
 
 ### E2B
 
-Create an E2B account and set `E2B_API_KEY`. The sandbox template is in `sandbox-templates/nextjs`.
+Create an E2B account and set `E2B_API_KEY`. To build your own sandbox image or update the one used by the code agent, follow the [Next.js sandbox template guide](sandbox-templates/nextjs/README.md).
 
 ### Inngest
 
