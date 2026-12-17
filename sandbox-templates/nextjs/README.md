@@ -9,7 +9,9 @@ Run these commands from the repository root. Choose a new alias in a project you
 ```sh
 cd sandbox-templates/nextjs
 e2b_cli() { npx --yes --package @e2b/cli@2.26.2 -- e2b "$@"; }
+unset E2B_API_KEY E2B_ACCESS_TOKEN E2B_PROJECT_ID E2B_TEAM_ID
 e2b_cli auth login
+e2b_cli auth configure
 e2b_cli auth info
 template=launchkit-nextjs-v1
 e2b_cli template create "$template" \
@@ -18,7 +20,7 @@ e2b_cli template create "$template" \
   --ready-cmd 'test "$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:3000/)" = 200'
 ```
 
-Use `e2b_cli auth configure` to select a different project if needed. Keep the CLI running until it reports a successful build. The readiness check requests the root page, so it also waits for Next.js to compile the first response.
+These commands use your CLI login and the project selected by `auth configure`. For a non-interactive build, export an API key for the intended project instead. The CLI warns when an exported `E2B_API_KEY` overrides the saved project. Keep the CLI running until it reports a successful build. The readiness check requests the root page, so it also waits for Next.js to compile the first response.
 
 ## Test a fresh sandbox
 
@@ -31,7 +33,7 @@ import { Sandbox } from "@e2b/code-interpreter";
 const sandbox = await Sandbox.create(process.env.TEMPLATE);
 try {
   const result = await sandbox.commands.run(
-    'test -f /home/user/package.json && curl -fsS http://127.0.0.1:3000/ -o /dev/null'
+    'test "$PWD" = /home/user && test -f package.json && curl -fsS http://127.0.0.1:3000/ -o /dev/null'
   );
   console.log("Preview responded on", sandbox.getHost(3000), "exit code", result.exitCode);
 } finally {
